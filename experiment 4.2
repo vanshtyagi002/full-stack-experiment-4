@@ -1,0 +1,53 @@
+const express = require('express');
+const app = express();
+const port = 3000;
+
+// Middleware to parse JSON bodies
+app.use(express.json());
+
+// In-memory array to store cards
+let cards = [];
+let nextId = 1; // Unique ID for each card
+
+// GET /cards - List all cards
+app.get('/cards', (req, res) => {
+  res.json(cards);
+});
+
+// GET /cards/:id - Get a specific card by ID
+app.get('/cards/:id', (req, res) => {
+  const cardId = parseInt(req.params.id);
+  const card = cards.find(c => c.id === cardId);
+
+  if (!card) return res.status(404).json({ message: 'Card not found' });
+
+  res.json(card);
+});
+
+// POST /cards - Add a new card
+app.post('/cards', (req, res) => {
+  const { suit, value } = req.body;
+
+  if (!suit || !value)
+    return res.status(400).json({ message: 'Suit and value are required' });
+
+  const newCard = { id: nextId++, suit, value };
+  cards.push(newCard);
+  res.status(201).json(newCard);
+});
+
+// DELETE /cards/:id - Delete a card by ID
+app.delete('/cards/:id', (req, res) => {
+  const cardId = parseInt(req.params.id);
+  const index = cards.findIndex(c => c.id === cardId);
+
+  if (index === -1) return res.status(404).json({ message: 'Card not found' });
+
+  const deletedCard = cards.splice(index, 1);
+  res.json(deletedCard[0]);
+});
+
+// Start server
+app.listen(port, () => {
+  console.log(`Card API server running at http://localhost:${port}`);
+});
